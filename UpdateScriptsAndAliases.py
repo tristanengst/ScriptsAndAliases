@@ -13,8 +13,8 @@ if __name__ == "__main__":
     args = P.parse_args()
 
 
-    if args.update_on is None:
-        args.update_on = [SSHCommunication.get_machine_name()]
+    if not args.update_on: # nargs="*" gives [] when no machines are given
+        args.update_on = [SSHCommunication.get_machine_name() or SSHCommunication.get_hostname()]
         twrite(f"[INFO] No machines specified to update on, so defaulting to current machine: {args.update_on}")
     elif "all" in args.update_on:
         args.update_on = list(dict.fromkeys(SSHCommunication.hostname_to_machine(h) for h in SSHCommunication.machine2hostname.values()))
