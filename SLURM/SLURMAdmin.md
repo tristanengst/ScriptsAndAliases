@@ -26,6 +26,9 @@ NODE=$(machine_host A7)          # machine name -> hostname, from Private/Machin
 `Reason=` is required for `DRAIN` and `DOWN`. SLURM records it along with who set it and when,
 and `sinfo -R` shows all three.
 
+`scnu --drain|--down|--resume MACHINE...` runs the `DRAIN`, `DOWN` and `RESUME` commands by machine
+name (`SLURM/README.md`, "Draining machines").
+
 ## Drain
 
 ```bash

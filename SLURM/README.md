@@ -59,6 +59,16 @@ squeue -w NODE                                           # what's still running 
 scontrol update NodeName=NODE State=RESUME               # take jobs again
 ```
 
+`scnu` (alias for `Scnu.py`, on the APEX cluster) does the same with less typing. It takes machine
+names (`A3`, `S2`) and records the reason as when it was set (`set 2026-11-30 01:15 PST`).
+`--dry_run` prints the `scontrol` command without running it.
+
+```bash
+scnu --drain A3 A7    # State=DRAIN
+scnu --down S2        # State=DOWN
+scnu --resume A3 S2   # State=RESUME
+```
+
 `sinfo` shows a machine as `drng` (draining) while jobs still run on it, then `drain` once it's
 empty. There are no time limits, so it can stay draining indefinitely:
 
