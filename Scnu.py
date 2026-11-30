@@ -19,7 +19,7 @@ if __name__ == "__main__":
     action.add_argument("--down", action="store_true",
         help="State=DOWN: start no new jobs on the nodes and end running ones (batch jobs are requeued, others cancelled)")
     action.add_argument("--resume", action="store_true",
-        help="State=RESUME: take jobs again, clearing DRAIN and DOWN")
+        help="State=RESUME Reason='': take jobs again, clearing DRAIN, DOWN and the reason")
 
     P.add_argument("--dry_run", action="store_true",
         help="Print the scontrol command, but don't run it")
@@ -30,7 +30,8 @@ if __name__ == "__main__":
     state = "DRAIN" if args.drain else ("DOWN" if args.down else "RESUME")
     set_time = subprocess.run("TZ=America/Vancouver date '+%Y-%m-%d %H:%M %Z'", shell=True,
         capture_output=True, text=True, check=True).stdout.strip()
-    reason_str = "" if args.resume else f" Reason={shlex.quote(f'set {set_time}')}"
+    reason = "" if args.resume else f"set {set_time}"
+    reason_str = f" Reason={shlex.quote(reason)}"
     cmd = f"scontrol update NodeName={shlex.quote(','.join(nodes))} State={state}{reason_str}"
     if args.dry_run:
         twrite(f"[DRY RUN] Would run command: {cmd}")

@@ -56,7 +56,7 @@ resuming machines: `SLURMAdmin.md`.
 scontrol update NodeName=NODE State=DRAIN Reason="why"   # Reason is required; NODE may be a list (a,b)
 sinfo -R                                                 # drained machines: reason, who, when
 squeue -w NODE                                           # what's still running there
-scontrol update NodeName=NODE State=RESUME               # take jobs again
+scontrol update NodeName=NODE State=RESUME Reason=""     # take jobs again, clear the reason
 ```
 
 `scnu` (alias for `Scnu.py`, on the APEX cluster) does the same with less typing. It takes machine
@@ -66,7 +66,7 @@ names (`A3`, `S2`) and records the reason as when it was set (`set 2026-11-30 01
 ```bash
 scnu --drain A3 A7    # State=DRAIN
 scnu --down S2        # State=DOWN
-scnu --resume A3 S2   # State=RESUME
+scnu --resume A3 S2   # State=RESUME Reason=''
 ```
 
 `sinfo` shows a machine as `drng` (draining) while jobs still run on it, then `drain` once it's

@@ -1,38 +1,27 @@
 # SLURM admin: node state
 
-How to take a machine out of SLURM and put it back, eg. for a GPU error or maintenance. Plain
-`scontrol` does it all. You don't need root, because the user running SLURM is its admin
-(`SlurmUser`). Run these from any machine with SLURM (`source ~/.ScriptsAndAliases/SLURM/env.sh`
-if the commands aren't on PATH).
-
-`scontrol` wants hostnames as `sinfo -N` shows them, not machine names. `machine_host` (from
-`env.sh`) converts a machine name:
-
-```bash
-NODE=$(machine_host A7)          # machine name -> hostname, from Private/MachineHostnames.py
-```
-
-`NodeName=` also takes a list (`a,b`) or a range (`host-[01-03]`).
+How to take a machine out of SLURM and put it back, eg. for a GPU error or maintenance, with
+`scnu` (`Scnu.py`). It takes machine names (`A7 S2`) and runs `scontrol update` on their nodes.
+You don't need root, because the user running SLURM is its admin (`SlurmUser`). Run it from any
+machine with SLURM (`source ~/.ScriptsAndAliases/SLURM/env.sh` if `scontrol` isn't on PATH);
+`--dry_run` prints the `scontrol` command without running it.
 
 ## The states
 
 | Goal | Command | Running jobs | New jobs |
 |---|---|---|---|
-| **Drain**: stop new jobs, let running ones finish | `State=DRAIN Reason=...` | keep running | none |
-| **Disable now**: drain, then clear what's running | `DRAIN`, then `preempt`/`scancel` | requeued/cancelled | none |
-| **Down**: kill everything on it right away | `State=DOWN Reason=...` | killed: batch requeued, others cancelled | none |
-| **Resume**: take jobs again | `State=RESUME` | n/a | yes |
+| **Drain**: stop new jobs, let running ones finish | `scnu --drain` | keep running | none |
+| **Disable now**: drain, then clear what's running | `scnu --drain`, then `preempt`/`scancel` | requeued/cancelled | none |
+| **Down**: kill everything on it right away | `scnu --down` | killed: batch requeued, others cancelled | none |
+| **Resume**: take jobs again | `scnu --resume` | n/a | yes |
 
-`Reason=` is required for `DRAIN` and `DOWN`. SLURM records it along with who set it and when,
-and `sinfo -R` shows all three.
-
-`scnu --drain|--down|--resume MACHINE...` runs the `DRAIN`, `DOWN` and `RESUME` commands by machine
-name (`SLURM/README.md`, "Draining machines").
+`scnu --drain` and `--down` record the reason as when they were set (`set 2026-11-30 01:15 PST`).
+SLURM records who set it and when, and `sinfo -R` shows the reason, who and when.
 
 ## Drain
 
 ```bash
-scontrol update NodeName=$NODE State=DRAIN Reason="GPU 1 ECC errors"
+scnu --drain A7
 ```
 
 `sinfo` shows the machine as `drng` (draining) while jobs are still running there, then `drain` once
@@ -44,8 +33,8 @@ in place until you resume the machine. It survives restarts of `slurmd` and `slu
 Drain it first, so nothing new starts there, then clear what's still running:
 
 ```bash
-scontrol update NodeName=$NODE State=DRAIN Reason="GPU error"
-squeue -w $NODE                     # what's still there
+scnu --drain A7
+squeue -w $(machine_host A7)        # what's still there
 preempt JOBID...                    # batch jobs: back to the queue, rerun on another machine
 scancel JOBID...                    # srun/salloc or --no-requeue jobs (can't be requeued)
 scancel -n reserve_MACHINE_IDX      # reservations never end by themselves
@@ -59,7 +48,7 @@ scancel -n reserve_MACHINE_IDX      # reservations never end by themselves
 ## Down
 
 ```bash
-scontrol update NodeName=$NODE State=DOWN Reason="GPU fell off the bus"
+scnu --down A7
 ```
 
 This kills every job on the machine at once. Batch jobs are requeued, and `srun`/`salloc` jobs are
@@ -75,7 +64,7 @@ their `slurmd`. They come back by themselves once it's running again.
 ## Resume
 
 ```bash
-scontrol update NodeName=$NODE State=RESUME
+scnu --resume A7
 ```
 
 This undoes both DRAIN and DOWN and clears the reason. A DOWN machine only takes jobs once its
@@ -83,7 +72,10 @@ This undoes both DRAIN and DOWN and clears the reason. A DOWN machine only takes
 
 ## Checking state
 
+`machine_host` (from `env.sh`) turns a machine name into the hostname these commands want:
+
 ```bash
+NODE=$(machine_host A7)             # machine name -> hostname, from Private/MachineHostnames.py
 sinfo -R                            # machines out of service: reason, who, when
 sinfo -N -l                         # every machine's state
 scontrol show node $NODE            # full detail: State=, Reason=, GPUs (Gres=)
