@@ -144,8 +144,9 @@ aliases = [
     ##################################################################################
     ##################################################################################
 
-    # Workstation SLURM, where it's built and no other SLURM is (SLURM/Setup.md)
-    "command -v sbatch > /dev/null || { [ -x ~/.local/slurm/bin/sbatch ] && . ~/.ScriptsAndAliases/SLURM/env.sh; }",
+    # Workstation SLURM wherever it's built (SLURM/Setup.md), even where another SLURM's client is
+    # installed too (A3, V21), as the workstation SLURM is the one used there
+    "[ -x ~/.local/slurm/bin/sbatch ] && . ~/.ScriptsAndAliases/SLURM/env.sh",
 
     # Useful on APEX workstations and servers: Miscellanous
     "alias get_wandb_id=\"python -c 'import uuid ; print(str(uuid.uuid4())[:8])'\"",
