@@ -101,13 +101,17 @@ if __name__ == "__main__":
     else:
         args.jobs = args.jobs.split("\n")
     
-    line2uid = {l: None for l in args.jobs}
+    line2uid = {}
 
     # First, see if jobs have the UID recorded in their COMMENT. Heuristic to pick the
-    # jobid out from the line: it is the first substring without letters.
+    # jobid out from the line: it is the first substring without letters. Lines with
+    # none (blank lines, sqb's job-name lines) are skipped.
     valid_jobid_chars = "0123456789-_[]"
-    for l in line2uid:
-        jobid = [ll for ll in l.split() if all([c in valid_jobid_chars for c in ll])][0]
+    for l in args.jobs:
+        jobids = [ll for ll in l.split() if all([c in valid_jobid_chars for c in ll])]
+        if len(jobids) == 0:
+            continue
+        jobid = jobids[0]
         scontrol_output = subprocess.getoutput(f"scontrol show job {jobid}")
         line2uid[l] = jobid_to_uid(jobid=jobid, default=None, cur_user_only=True)
 
