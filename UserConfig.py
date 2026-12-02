@@ -154,6 +154,7 @@ env2system2activate_cmd = dict(
         default="conda activate py12MMSeg",
     ),
     py311ColorMAE=dict(
+        cc="module load python/3.11 gcc opencv/4.11 && source ~/py311ColorMAE/bin/activate",
         default="conda activate py311ColorMAE",
     )
 )
