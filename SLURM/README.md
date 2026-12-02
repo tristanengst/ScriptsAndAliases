@@ -1,6 +1,6 @@
 # Workstation SLURM
 
-Stock SLURM (25.11.8) across the lab workstations, replacing SemiSLURM. Commands and job scripts work as on any SLURM cluster (eg. the Alliance clusters), except for what's below. How it's installed, adding machines, and what each file does: `Setup.md`.
+Stock SLURM (25.11.8) across the lab workstations. Commands and job scripts work as on any SLURM cluster (eg. the Alliance clusters), except for what's below. How it's installed, adding machines, and what each file does: `Setup.md`.
 
 ## The setup
 
@@ -49,13 +49,24 @@ Relative `-o`/`-e` paths are relative to that directory, and written on the mach
 
 Draining stops SLURM from starting new jobs on a machine (eg. before maintenance); jobs already
 running there carry on. Plain `scontrol` does this; no root is needed, since the user running
-SLURM is its admin. Use node names as `sinfo -N` shows them.
+SLURM is its admin. Use node names as `sinfo -N` shows them. More on draining, disabling and
+resuming machines: `SLURMAdmin.md`.
 
 ```bash
 scontrol update NodeName=NODE State=DRAIN Reason="why"   # Reason is required; NODE may be a list (a,b)
 sinfo -R                                                 # drained machines: reason, who, when
 squeue -w NODE                                           # what's still running there
-scontrol update NodeName=NODE State=RESUME               # take jobs again
+scontrol update NodeName=NODE State=RESUME Reason=""     # take jobs again, clear the reason
+```
+
+`scnu` (alias for `Scnu.py`, on the APEX cluster) does the same with less typing. It takes machine
+names (`A3`, `S2`) and records the reason as when it was set (`set 2026-11-30 01:15 PST`).
+`--dry_run` prints the `scontrol` command without running it.
+
+```bash
+scnu --drain A3 A7    # State=DRAIN
+scnu --down S2        # State=DOWN
+scnu --resume A3 S2   # State=RESUME Reason=''
 ```
 
 `sinfo` shows a machine as `drng` (draining) while jobs still run on it, then `drain` once it's

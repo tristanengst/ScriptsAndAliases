@@ -732,24 +732,24 @@ def job_info_with_parition(ji):
 
 
 
-def job_info_with_machine_name_excludes(ji):
-    """Returns job info [ji] with its excluded nodes (SLURM's short hostnames, eg.
+def job_info_with_machine_names(ji, *, key):
+    """Returns job info [ji] with the nodes under [key] (SLURM's short hostnames, eg.
     cs-apex-03s) shown as machine names (eg. A3), as in SSHCommunication.machine2hostname.
     Nodes without a machine name are left as they are.
     """
-    exclude = getattr(ji, "exclude", None)
-    if not exclude or exclude == "(null)":
+    nodes = getattr(ji, key, None)
+    if not nodes or nodes in ["(null)", "n/a"]:
         return ji
-    if "[" in exclude:  # a compressed hostlist, eg. cs-apex-0[3,5]s
-        expanded = subprocess.run(["scontrol", "show", "hostnames", exclude], capture_output=True, text=True)
-        hosts = expanded.stdout.split() if expanded.returncode == 0 else [exclude]
+    if "[" in nodes:  # a compressed hostlist, eg. cs-apex-0[3,5]s
+        expanded = subprocess.run(["scontrol", "show", "hostnames", nodes], capture_output=True, text=True)
+        hosts = expanded.stdout.split() if expanded.returncode == 0 else [nodes]
     else:
-        hosts = exclude.split(",")
+        hosts = nodes.split(",")
     import SSHCommunication  # Imported here to be faster when not needed
     short2machine = dict()
     for m,fqdn in SSHCommunication.machine2hostname.items():
         short2machine.setdefault(fqdn.split(".")[0], m)  # the first name, not aliases
-    return UtilsBase.updated_namespace(ji, exclude=",".join([short2machine.get(h, h) for h in hosts]))
+    return UtilsBase.updated_namespace(ji, **{key: ",".join([short2machine.get(h, h) for h in hosts])})
 
 def job_info_with_workdir(jd, mode="short"):
     """Returns job info [jd] with the 'workdir' key formatted for display.
@@ -825,7 +825,9 @@ def jobs_data(*, account=None, cur_user=False, next_chunks=False, nodes=False,
     if partition:
         job2info = {j: job_info_with_parition(v) for j,v in job2info.items()}
     if excluded and Utils.is_apex_cluster():
-        job2info = {j: job_info_with_machine_name_excludes(v) for j,v in job2info.items()}
+        job2info = {j: job_info_with_machine_names(v, key="exclude") for j,v in job2info.items()}
+    if nodes and Utils.is_apex_cluster():
+        job2info = {j: job_info_with_machine_names(v, key="host") for j,v in job2info.items()}
     if workdir:
         job2info = {j: job_info_with_workdir(v, mode=workdir) for j,v in job2info.items()}
 
