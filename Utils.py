@@ -152,6 +152,12 @@ def get_slurm_status(cur_user=False, account=None, verbose=False,
         except ValueError:
             return dict(comment=c)
 
+    def exit_if_squeue_failed(status, sq_output):
+        """Exits cleanly if squeue failed (eg. the Slurm controller is unreachable),
+        since its error message would otherwise be parsed as a job row."""
+        if status != 0:
+            raise SystemExit(f"[ERROR] squeue failed (exit code {status}): {sq_output.strip()}")
+
     # On ComputeCanada, get jobs by account
     if account is None and is_cc():
         accounts = cluster2info[get_cluster_type()].accounts
@@ -225,7 +231,9 @@ def get_slurm_status(cur_user=False, account=None, verbose=False,
 
     sq_format_str = sep.join(key2sq_format_o.values())
     sq_cmd = f"squeue {user_str} {account_str} -h -r -o \"{sq_format_str}\""
-    sq = subprocess.getoutput(sq_cmd).strip()
+    status, sq = subprocess.getstatusoutput(sq_cmd)
+    exit_if_squeue_failed(status, sq)
+    sq = sq.strip()
 
     if verbose:
         print(f"Running command: {sq_cmd}")
@@ -249,7 +257,9 @@ def get_slurm_status(cur_user=False, account=None, verbose=False,
     sep = " , " if get_cluster_type() == "solar1" else sep # TODO: Why is this needed on Solar1 but not other clusters?
     sq_key_str = f"{sep},".join(key2sq_format_O.values())
     sq_cmd = f"squeue {user_str} {account_str} -h -r -O \"{sq_key_str}\""
-    sq = subprocess.getoutput(sq_cmd).strip()
+    status, sq = subprocess.getstatusoutput(sq_cmd)
+    exit_if_squeue_failed(status, sq)
+    sq = sq.strip()
     if verbose:
         print(f"Running command: {sq_cmd}")
         print(f"Output:\n{sq}")
