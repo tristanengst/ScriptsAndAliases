@@ -45,7 +45,8 @@ checkpoints_search_dirs = ["~/scratch/IMLE-SSL/models_imle",
     # "~/scratch/LeRobot/exps",
     "~/Development/NewMetric/generated_images",
     "~/scratch/BettercIMLE",
-    "~/scratch/BettercIMLE/evals_pusht"]
+    "~/scratch/BettercIMLE/evals_pusht",
+    "~/scratch/2OS"]
 job_result_search_dirs = [
     "~/Development/IMLE-SSL-2/pretrain_results",
     "~/Development/IMLE-SSL-2/job_results",
@@ -71,6 +72,7 @@ slurm_script_search_dirs = [
     # "~/Development/openPiMLE-lerobot/slurm",
     # "~/Development/LeRobot/slurm",
     "~/Development/NewMetric/slurm",
+    "~/scratch/2OS/slurm",
 ]
 
 checkpoints_search_dirs = [osp.expanduser(p) for p in checkpoints_search_dirs]
