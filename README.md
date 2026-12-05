@@ -143,6 +143,12 @@ jcats UID or substring of experiment name containing enough of the UID to unique
 # think: 'job cat script'
 ```
 
+Show images inline in iTerm2, in or out of tmux and over SSH (`ImageCat.py`):
+```
+icat FILE ...
+# icat SUBSTRING<Tab> completes to images in the current folder, then in experiments matching SUBSTRING
+```
+
 Run `ls` on the directory an experiment would've saved checkpoints in:
 ```
 lse [list of UIDs or identifying substrings] [-l as in normal ls] [-t as in normal ls] ...

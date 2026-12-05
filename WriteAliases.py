@@ -171,7 +171,9 @@ aliases = [
     eval "$cmd"
     }""",
 
-
+    # icat: images inline in iTerm2, in or out of tmux and over SSH, with tab completion (ImageCat.py)
+    "alias icat=\"python ~/.ScriptsAndAliases/ImageCat.py \"",
+    "[ -n \"$BASH_VERSION\" ] && complete -o filenames -o default -C \"python ~/.ScriptsAndAliases/ImageCat.py --complete\" icat",
 
     "# END USEFUL ML ALIASES"]
 
