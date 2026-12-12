@@ -273,7 +273,10 @@ def str_to_file(s, search_dirs=[], file_type="slurm", verbose=False, matches=Non
     return maybe_resolve_multiple_matches(matches=matches, s=s, resolve=resolve, verbose=verbose, if_not_found=if_not_found)
 
 def str_to_all_files(s, search_dirs=[], file_type="result", verbose=False):
-    """Returns all files that match the string [s]."""
+    """Returns all files that match the string [s]. Experiment folders are searched
+    for in [search_dirs] if given, else in the default ones; other file types are
+    searched for in the default ones and [search_dirs].
+    """
     s = s.strip()
     # Semantics for globbing: if the string starts XOR ends with a glob, then not more
     # globs are added. Otherwise, a glob is added to both sides. A glob in the middle
@@ -290,7 +293,7 @@ def str_to_all_files(s, search_dirs=[], file_type="result", verbose=False):
         search_dirs = job_error_search_dirs + search_dirs
         result_is_file = True
     elif file_type == "exp":
-        search_dirs = exp_search_dirs + search_dirs
+        search_dirs = search_dirs if search_dirs else exp_search_dirs
         result_is_file = False
     else:
         search_dirs = search_dirs
