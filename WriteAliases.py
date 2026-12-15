@@ -52,6 +52,14 @@ aliases = [
     # LS a model without typing an annoying path
     "alias lse=\"python ~/.ScriptsAndAliases/LSExperiment.py \"",
 
+    # cd into a model folder without typing an annoying path. A function, since cd
+    # must run in this shell (CDExperiment.py)
+    """cde() {
+    local exp_folder
+    exp_folder=$(python ~/.ScriptsAndAliases/CDExperiment.py "$@") && cd "$exp_folder"
+    }""",
+    "[ -n \"$BASH_VERSION\" ] && complete -C \"python ~/.ScriptsAndAliases/CDExperiment.py --complete\" cde",
+
     # Common ways to run Sqb2.py.
     "alias sqb=\"python ~/.ScriptsAndAliases/Sqb2.py \"",
     "alias lm_job_monitor=\"python3 ~/.ScriptsAndAliases/lm_job_monitor.py \"",       
