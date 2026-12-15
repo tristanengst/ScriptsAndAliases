@@ -46,6 +46,7 @@ checkpoints_search_dirs = ["~/scratch/IMLE-SSL/models_imle",
     "~/Development/NewMetric/generated_images",
     "~/scratch/BettercIMLE",
     "~/scratch/BettercIMLE/evals_pusht",
+    "~/scratch/BettercIMLE/LangIMLE",
     "~/scratch/2OS"]
 job_result_search_dirs = [
     "~/Development/IMLE-SSL-2/pretrain_results",
