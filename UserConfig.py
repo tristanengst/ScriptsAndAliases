@@ -96,7 +96,7 @@ slurm_script_search_dirs = [osp.expanduser(p) for p in slurm_script_search_dirs]
 # 3. Among all these files, the one with the latest modification time is chosen.
 ######################################################################################
 checkpoint_extensions = [".pt", ".pth"]
-checkpoint_prefixes = ["fn", "probe_pretep", ""]
+checkpoint_prefixes = ["ckpt-", "fn", "probe_pretep", ""]
 ######################################################################################
 ######################################################################################
 ######################################################################################
