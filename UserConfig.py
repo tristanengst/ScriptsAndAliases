@@ -159,7 +159,12 @@ env2system2activate_cmd = dict(
     py311ColorMAE=dict(
         cc="module load python/3.11 gcc opencv/4.11 && source ~/py311ColorMAE/bin/activate",
         default="conda activate py311ColorMAE",
-    )
+    ),
+    # One module at a time: Lmod rejects python/3.14.x loaded together with StdEnv/2023
+    py314TwoOS=dict(
+        cc="module load StdEnv/2023 && module load python/3.14.2 && source ~/py314TwoOS/bin/activate",
+        default="conda activate py314TwoOS",
+    ),
 )
 
 ######################################################################################
