@@ -47,7 +47,8 @@ checkpoints_search_dirs = ["~/scratch/IMLE-SSL/models_imle",
     "~/scratch/BettercIMLE",
     "~/scratch/BettercIMLE/evals_pusht",
     "~/scratch/BettercIMLE/LangIMLE",
-    "~/scratch/2OS"]
+    "~/scratch/2OS",
+    "~/scratch/LRScIMLE/responses"]
 job_result_search_dirs = [
     "~/Development/IMLE-SSL-2/pretrain_results",
     "~/Development/IMLE-SSL-2/job_results",
@@ -74,6 +75,7 @@ slurm_script_search_dirs = [
     # "~/Development/LeRobot/slurm",
     "~/Development/NewMetric/slurm",
     "~/scratch/2OS/slurm",
+    "~/scratch/LRScIMLE/responses/slurm",
 ]
 
 checkpoints_search_dirs = [osp.expanduser(p) for p in checkpoints_search_dirs]
@@ -159,6 +161,10 @@ env2system2activate_cmd = dict(
     py311ColorMAE=dict(
         cc="module load python/3.11 gcc opencv/4.11 && source ~/py311ColorMAE/bin/activate",
         default="conda activate py311ColorMAE",
+    ),
+    py312LRScIMLE=dict(
+        cc="module load python/3.12 && source ~/py312LRScIMLE/bin/activate",
+        default="conda activate py312LRScIMLE",
     ),
     # One module at a time: Lmod rejects python/3.14.x loaded together with StdEnv/2023
     py314TwoOS=dict(
